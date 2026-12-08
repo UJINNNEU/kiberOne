@@ -40,7 +40,7 @@ type attendanceResponse struct {
 // GetAttendanceData выполняет POST-запрос к API для получения данных о посещениях группы
 // за указанный период. Возвращает сырые байты ответа или ошибку.
 func getAttendanceData(token, dateFrom, dateTo string, groupID int) ([]byte, error) {
-	url := "https://kiberoneomnov.s20.online/v2api/1/lesson/index" // Замените на реальный URL вашего API
+	url := "https://kiberoneomnov.s20.online/v2api/1/lesson/index"
 
 	// Формируем тело запроса
 	reqBody := attendanceRequest{
@@ -138,21 +138,25 @@ func GetCustomers(config *config.Config) ([]int, error) {
 
 	for _, id := range config.Id_groups {
 
+		config.Log.Println("Запрашиваю занятия группы с айди", id)
+
 		data, err := getAttendanceData(config.Token,
 			config.Date_from,
 			config.Date_to,
 			id)
 
 		if err != nil || data == nil {
-			fmt.Print("error group с айди ", id)
+			config.Log.Println("error group с айди ", id)
 			continue
 		} else {
 			ids_customers, err := getPerfectAttendanceIDs(id, data)
 
 			if err != nil {
+				config.Log.Println(err.Error())
 				continue
 			}
 
+			config.Log.Println("Дети группы", id, ":", ids_customers)
 			id_perf = append(id_perf, ids_customers...)
 		}
 
@@ -165,4 +169,3 @@ func GetCustomers(config *config.Config) ([]int, error) {
 	}
 
 }
-

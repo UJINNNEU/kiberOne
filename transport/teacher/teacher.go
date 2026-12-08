@@ -98,15 +98,19 @@ func GetAllIdsTeachers(
 
 	for _, v := range config.Names_tutors {
 
+		config.Log.Println("Ищу преподавателя по имени:", v)
+
 		id, err := getIdByName(v, config.Token)
 		if err == nil {
+			config.Log.Println("Преподаватель", v, "- айди", id)
 			idsTutor = append(idsTutor, id)
 		} else {
-			fmt.Println(err.Error())
+			config.Log.Println(err.Error())
 		}
 
 	}
 
 	config.Id_tutors = idsTutor
+	config.Log.Println("Айди преподавателей:", config.Id_tutors)
 	return nil
 }
