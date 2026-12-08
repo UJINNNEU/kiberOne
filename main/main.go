@@ -20,35 +20,43 @@ func main() {
 	err = token.GetToken(config)
 
 	if err != nil {
-		fmt.Println("%v\n", err)
+		config.Log.Println("Ошибка получения токена:", err)
 		return
 	}
 
-	fmt.Println("\nСделаем выборку по тьюторам:")
+	config.Log.Println("\nСделаем выборку по тьюторам:")
 
 	for _, v := range config.Names_tutors {
-		fmt.Println(v)
+		config.Log.Println(v)
 	}
 
 	err = teacher.GetAllIdsTeachers(config)
 
 	if err != nil {
-		fmt.Println(err.Error())
+		config.Log.Println(err.Error())
 		return
 	}
 
 	err = groups.GetAllGroups(config)
 
-	fmt.Println("Айди детей, которые заслужили кибероны:")
+	if err != nil {
+		config.Log.Println(err.Error())
+	}
+
+	config.Log.Println("Айди детей, которые заслужили кибероны:")
 
 	data, err := customers.GetCustomers(config)
 
-	for _, val := range data {
-		fmt.Println(val)
+	if err != nil {
+		config.Log.Println(err.Error())
 	}
-	fmt.Println("Всего детей: ", len(data))
 
-	fmt.Println("Начинаю выставлять")
+	for _, val := range data {
+		config.Log.Println(val)
+	}
+	config.Log.Println("Всего детей: ", len(data))
+
+	config.Log.Println("Начинаю выставлять")
 
 	kiberons.AddBonusesToUsers(config, data)
 }

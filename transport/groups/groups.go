@@ -95,18 +95,22 @@ func GetAllGroups(config *config.Config) error {
 
 	for _, v := range config.Id_tutors {
 
+		config.Log.Println("Запрашиваю группы преподавателя с айди", v)
+
 		data, err := getTeacherGroups(v, config.Token)
 
 		if err == nil || data != nil {
-			fmt.Println("найдено аж ", len(data), " групп на всех туторов")
+			config.Log.Println("найдено аж ", len(data), " групп на всех туторов")
+			config.Log.Println("Группы преподавателя", v, ":", data)
 			config.Id_groups = append(config.Id_groups, data...)
 
 		} else {
-			fmt.Println("error")
+			config.Log.Println("error")
 		}
 	}
 	config.Id_groups = RemoveDuplicates(config.Id_groups)
-	fmt.Println("Uniq групп - ", len(config.Id_groups))
+	config.Log.Println("Uniq групп - ", len(config.Id_groups))
+	config.Log.Println("Uniq группы:", config.Id_groups)
 	return nil
 }
 

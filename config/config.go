@@ -16,6 +16,7 @@ type Config struct {
 	Names_tutors []string `json:"names_tutors"`
 	Id_tutors    []int
 	Id_groups    []int `json:"id_groups"`
+	Log          *Logs `json:"-"`
 }
 
 func LoadConfig() (*Config, error) {
@@ -34,6 +35,20 @@ func LoadConfig() (*Config, error) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return nil, err
 	}
+
+	// 3. Создаем лог текущего запуска
+	cfg.Log, err = NewLogs()
+	if err != nil {
+		return nil, err
+	}
+
+	// 4. Лог начинается с конфига
+	cfg.Log.Println("Конфиг:")
+	cfgJSON, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	cfg.Log.Println(string(cfgJSON))
 
 	return &cfg, nil
 }

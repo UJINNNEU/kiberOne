@@ -44,7 +44,7 @@ func addBonusToUser(cfg *config.Config, customerID int) error {
 	resp, err := client.Do(req)
 
 	if resp.StatusCode == http.StatusOK {
-		fmt.Println(cfg.Amount, "киберон`ов выставлены ученику с айди", customerID)
+		cfg.Log.Println(cfg.Amount, "киберон`ов выставлены ученику с айди", customerID)
 	}
 	if err != nil {
 		return fmt.Errorf("ошибка выполнения запроса бонуса для ID %d: %w", customerID, err)
@@ -62,11 +62,11 @@ func AddBonusesToUsers(cfg *config.Config, userIDs []int) error {
 	count_customers := len(userIDs)
 
 	for index, id := range userIDs {
-		fmt.Println("начисляю ребенку с id ", id, " ",
+		cfg.Log.Println("начисляю ребенку с id ", id, " ",
 			index+1, "/", count_customers)
 		err := addBonusToUser(cfg, id)
 		if err != nil {
-			fmt.Println("не удалось начислить бонус пользователю %d: %w", id, err)
+			cfg.Log.Println("не удалось начислить бонус пользователю", id, ":", err)
 			continue
 		}
 		time.Sleep(300 * time.Millisecond)
