@@ -5,7 +5,7 @@ import (
 	"kiber/config"
 	"kiber/transport/customers"
 	"kiber/transport/groups"
-	 "kiber/transport/kiberons"
+	"kiber/transport/kiberons"
 	"kiber/transport/teacher"
 	"kiber/transport/token"
 )
@@ -23,8 +23,6 @@ func main() {
 		fmt.Println("%v\n", err)
 		return
 	}
-
-	fmt.Println("Привет!")
 
 	fmt.Println("\nСделаем выборку по тьюторам:")
 
@@ -48,6 +46,7 @@ func main() {
 	for _, val := range data {
 		fmt.Println(val)
 	}
+	fmt.Println("Всего детей: ", len(data))
 
 	fmt.Println("Начинаю выставлять")
 

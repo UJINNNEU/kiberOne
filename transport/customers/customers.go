@@ -40,7 +40,7 @@ type attendanceResponse struct {
 // GetAttendanceData выполняет POST-запрос к API для получения данных о посещениях группы
 // за указанный период. Возвращает сырые байты ответа или ошибку.
 func getAttendanceData(token, dateFrom, dateTo string, groupID int) ([]byte, error) {
-	url := "https://kiberoneomnov.s20.online/v2api/1/lesson/index" // Замените на реальный URL вашего API
+	url := "https://kiberoneomnov.s20.online/v2api/1/lesson/index"
 
 	// Формируем тело запроса
 	reqBody := attendanceRequest{
@@ -165,4 +165,3 @@ func GetCustomers(config *config.Config) ([]int, error) {
 	}
 
 }
-

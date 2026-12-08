@@ -59,7 +59,11 @@ func addBonusToUser(cfg *config.Config, customerID int) error {
 }
 
 func AddBonusesToUsers(cfg *config.Config, userIDs []int) error {
-	for _, id := range userIDs {
+	count_customers := len(userIDs)
+
+	for index, id := range userIDs {
+		fmt.Println("начисляю ребенку с id ", id, " ",
+			index+1, "/", count_customers)
 		err := addBonusToUser(cfg, id)
 		if err != nil {
 			fmt.Println("не удалось начислить бонус пользователю %d: %w", id, err)

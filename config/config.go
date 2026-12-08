@@ -15,8 +15,9 @@ type Config struct {
 	Date_to      string   `json:"date_to"`
 	Names_tutors []string `json:"names_tutors"`
 	Id_tutors    []int
-	Id_groups    []int
+	Id_groups    []int `json:"id_groups"`
 }
+
 func LoadConfig() (*Config, error) {
 
 	filePath := "job.json"
