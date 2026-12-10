@@ -2,6 +2,7 @@ package kiberons
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"kiber/config"
@@ -14,7 +15,7 @@ type bonusRequest struct {
 	Note   string `json:"note"`
 }
 
-func addBonusToUser(cfg *config.Config, customerID int) error {
+func addBonusToUser(ctx context.Context, cfg *config.Config, customerID int) error {
 	// Формируем URL с query-параметром customer_id
 	url := fmt.Sprintf("https://kiberoneomnov.s20.online/v2api/1/bonus/bonus-add?customer_id=%d", customerID)
 
@@ -29,8 +30,8 @@ func addBonusToUser(cfg *config.Config, customerID int) error {
 		return fmt.Errorf("ошибка сериализации бонуса: %w", err)
 	}
 
-	// Создаем запрос
-	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	// Создаем запрос с контекстом (поддерживает отмену)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return fmt.Errorf("ошибка создания запроса бонуса: %w", err)
 	}
@@ -43,7 +44,7 @@ func addBonusToUser(cfg *config.Config, customerID int) error {
 	client := &http.Client{}
 	resp, err := client.Do(req)
 
-	if resp.StatusCode == http.StatusOK {
+	if resp != nil && resp.StatusCode == http.StatusOK {
 		cfg.Log.Println(cfg.Amount, "киберон`ов выставлены ученику с айди", customerID)
 	}
 	if err != nil {
@@ -58,18 +59,30 @@ func addBonusToUser(cfg *config.Config, customerID int) error {
 	return nil
 }
 
-func AddBonusesToUsers(cfg *config.Config, userIDs []int) error {
+func AddBonusesToUsers(ctx context.Context, cfg *config.Config, userIDs []int) error {
 	count_customers := len(userIDs)
 
 	for index, id := range userIDs {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
 		cfg.Log.Println("начисляю ребенку с id ", id, " ",
 			index+1, "/", count_customers)
-		err := addBonusToUser(cfg, id)
+		err := addBonusToUser(ctx, cfg, id)
 		if err != nil {
 			cfg.Log.Println("не удалось начислить бонус пользователю", id, ":", err)
 			continue
 		}
-		time.Sleep(300 * time.Millisecond)
+
+		// Сон с проверкой отмены каждые 100 мс
+		timer := time.NewTimer(300 * time.Millisecond)
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		}
 	}
 	return nil
 }

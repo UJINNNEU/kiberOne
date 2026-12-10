@@ -2,6 +2,7 @@ package groups
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"kiber/config"
@@ -26,7 +27,7 @@ type Group struct {
 }
 
 // Функция для получения групп учителя по его ID
-func getTeacherGroups(id_tutor int, token string) ([]int, error) {
+func getTeacherGroups(ctx context.Context, id_tutor int, token string) ([]int, error) {
 
 	url := "https://kiberoneomnov.s20.online/v2api/1/group/index"
 
@@ -42,8 +43,8 @@ func getTeacherGroups(id_tutor int, token string) ([]int, error) {
 		return nil, fmt.Errorf("ошибка сериализации JSON: %w", err)
 	}
 
-	// Создаем POST-запрос
-	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	// Создаем POST-запрос с контекстом (поддерживает отмену)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return nil, fmt.Errorf("ошибка создания запроса: %w", err)
 	}
@@ -91,13 +92,17 @@ func getTeacherGroups(id_tutor int, token string) ([]int, error) {
 	return ids_grops, nil
 }
 
-func GetAllGroups(config *config.Config) error {
+func GetAllGroups(ctx context.Context, config *config.Config) error {
 
 	for _, v := range config.Id_tutors {
 
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
 		config.Log.Println("Запрашиваю группы преподавателя с айди", v)
 
-		data, err := getTeacherGroups(v, config.Token)
+		data, err := getTeacherGroups(ctx, v, config.Token)
 
 		if err == nil || data != nil {
 			config.Log.Println("найдено аж ", len(data), " групп на всех туторов")

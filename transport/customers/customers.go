@@ -2,6 +2,7 @@ package customers
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,7 +40,7 @@ type attendanceResponse struct {
 
 // GetAttendanceData выполняет POST-запрос к API для получения данных о посещениях группы
 // за указанный период. Возвращает сырые байты ответа или ошибку.
-func getAttendanceData(token, dateFrom, dateTo string, groupID int) ([]byte, error) {
+func getAttendanceData(ctx context.Context, token, dateFrom, dateTo string, groupID int) ([]byte, error) {
 	url := "https://kiberoneomnov.s20.online/v2api/1/lesson/index"
 
 	// Формируем тело запроса
@@ -56,8 +57,8 @@ func getAttendanceData(token, dateFrom, dateTo string, groupID int) ([]byte, err
 		return nil, fmt.Errorf("ошибка сериализации запроса: %w", err)
 	}
 
-	// Создаем POST-запрос
-	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	// Создаем POST-запрос с контекстом (поддерживает отмену)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return nil, fmt.Errorf("ошибка создания HTTP запроса: %w", err)
 	}
@@ -132,15 +133,19 @@ func getPerfectAttendanceIDs(groupID int, jsonData []byte) ([]int, error) {
 	return perfectIDs, nil
 }
 
-func GetCustomers(config *config.Config) ([]int, error) {
+func GetCustomers(ctx context.Context, config *config.Config) ([]int, error) {
 
 	var id_perf []int
 
 	for _, id := range config.Id_groups {
 
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+
 		config.Log.Println("Запрашиваю занятия группы с айди", id)
 
-		data, err := getAttendanceData(config.Token,
+		data, err := getAttendanceData(ctx, config.Token,
 			config.Date_from,
 			config.Date_to,
 			id)

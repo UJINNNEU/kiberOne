@@ -2,6 +2,7 @@ package token
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -21,7 +22,7 @@ type authResponse struct {
 }
 
 // GetToken получает токен авторизации через POST-запрос и записывает его в конфиг.
-func GetToken(cfg *config.Config) error {
+func GetToken(ctx context.Context, cfg *config.Config) error {
 	// URL эндпоинта авторизации (замени на реальный адрес твоего API)
 	url := "https://kiberoneomnov.s20.online/v2api/auth/login"
 
@@ -36,8 +37,8 @@ func GetToken(cfg *config.Config) error {
 		return fmt.Errorf("ошибка сериализации данных для токена: %w", err)
 	}
 
-	// Создаем POST-запрос
-	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	// Создаем POST-запрос с контекстом (поддерживает отмену)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return fmt.Errorf("ошибка создания запроса на токен: %w", err)
 	}

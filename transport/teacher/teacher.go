@@ -2,6 +2,7 @@ package teacher
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"kiber/config"
@@ -20,7 +21,7 @@ type Items_response struct {
 	Name string `json:"name"`
 }
 
-func getIdByName(name string, token string) (int, error) {
+func getIdByName(ctx context.Context, name string, token string) (int, error) {
 
 	url := "https://kiberoneomnov.s20.online/v2api/1/teacher/index"
 
@@ -34,8 +35,8 @@ func getIdByName(name string, token string) (int, error) {
 		return 0, fmt.Errorf("ошибка сериализации JSON: %w", err)
 	}
 
-	// Создаем POST-запрос
-	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	// Создаем POST-запрос с контекстом (поддерживает отмену)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return 0, fmt.Errorf("ошибка создания запроса: %w", err)
 	}
@@ -92,15 +93,19 @@ func getIdByName(name string, token string) (int, error) {
 }
 
 func GetAllIdsTeachers(
-	config *config.Config) error {
+	ctx context.Context, config *config.Config) error {
 
 	var idsTutor []int
 
 	for _, v := range config.Names_tutors {
 
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
 		config.Log.Println("Ищу преподавателя по имени:", v)
 
-		id, err := getIdByName(v, config.Token)
+		id, err := getIdByName(ctx, v, config.Token)
 		if err == nil {
 			config.Log.Println("Преподаватель", v, "- айди", id)
 			idsTutor = append(idsTutor, id)
